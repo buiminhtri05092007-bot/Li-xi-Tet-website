@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bốc Thăm Lì Xì</title>
+<style>
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(180deg,#ff6a00 0%,#d40000 60%,#8b0000 100%);
+  font-family:Arial,Helvetica,sans-serif;
+  overflow:hidden;
+  color:white;
+}
+
+/* ===== MOBILE EVENT BACKGROUND ===== */
+.bg-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;}
+.lantern{
+  position:absolute;
+  width:clamp(28px,6vw,56px);
+  aspect-ratio:1/1.3;
+  background:radial-gradient(circle at 50% 30%,#ffd700,#ff0000 70%);
+  border-radius:50% 50% 40% 40%;
+  box-shadow:0 0 18px #ffd700aa;
+  animation:floatLantern linear infinite;
+}
+.lantern::after{
+  content:"";position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);
+  width:2px;height:14px;background:gold;
+}
+@keyframes floatLantern{
+  from{transform:translateY(110vh);} 
+  to{transform:translateY(-20vh);} 
+}
+
+.petal{
+  position:absolute;
+  width:10px;height:10px;
+  background:linear-gradient(#ffd1dc,#ff69b4);
+  border-radius:60% 40% 60% 40%;
+  opacity:.8;
+  animation:fall linear infinite;
+}
+@keyframes fall{
+  from{transform:translateY(-10vh) rotate(0deg);} 
+  to{transform:translateY(110vh) rotate(360deg);} 
+}
+
+canvas{position:fixed;inset:0;pointer-events:none;}
+
+/* ===== UI ===== */
+.container{text-align:center;position:relative;width:100%;display:flex;flex-direction:column;align-items:center;}
+.envelope{
+  width:min(72vw,340px);
+  aspect-ratio:13/18;
+  background:linear-gradient(180deg,#ff2d2d 0%,#d60000 70%,#a80000 100%);
+  border-radius:28px;
+  position:relative;
+  cursor:pointer;
+  border:5px solid #ffd700;
+  box-shadow:0 25px 80px rgba(0,0,0,.7), inset 0 0 25px rgba(255,215,0,.35);
+  overflow:hidden; /* clip shine inside envelope */
+}
+.envelope::before{
+  content:"";
+  position:absolute;
+  width:220%;
+  height:220%;
+  top:-60%;
+  left:-60%;
+  background:linear-gradient(120deg, transparent 45%, rgba(255,255,255,.55) 50%, transparent 55%);
+  transform:rotate(25deg) translateX(-120%);
+  animation:shine 3.5s linear infinite;
+  pointer-events:none;
+}
+@keyframes shine{
+  0%{ transform:rotate(25deg) translateX(-120%);} 
+  100%{ transform:rotate(25deg) translateX(120%);} 
+}
+.envelope::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:28px;
+  background:linear-gradient(120deg,transparent 40%,rgba(255,255,255,.45) 50%,transparent 60%);
+  transform:translateX(-120%);
+  animation:shine 3.5s linear infinite;
+  pointer-events:none;
+}
+@keyframes shine{
+  0%{transform:translateX(-120%);} 
+  100%{transform:translateX(120%);} 
+}
+.shake{animation:shake .6s ease infinite;}
+@keyframes shake{0%{transform:rotate(0)}25%{transform:rotate(1deg)}50%{transform:rotate(-1deg)}75%{transform:rotate(1deg)}100%{transform:rotate(0)}}
+.glow{box-shadow:0 0 30px gold,0 0 60px orange;}
+.flap{
+  position:absolute;
+  width:100%;
+  height:58%;
+  background:linear-gradient(180deg,#ff4b4b,#b30000);
+  top:0;
+  left:0;
+  transform-origin:top;
+  transition:transform .9s ease;
+  border-bottom:4px solid #ffd700;
+  border-radius:0 0 80% 80%/0 0 60% 60%;
+  z-index:3;
+}
+.seal{
+  position:absolute;
+  width:28%;
+  aspect-ratio:1/1;
+  border-radius:50%;
+  background:radial-gradient(circle,#ffe066,#ffb300);
+  top:38%;
+  left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#b30000;
+  font-weight:bold;
+  font-size:clamp(14px,3vw,20px);
+  box-shadow:0 0 25px #ffd700, inset 0 0 10px #fff3;
+  border:3px solid #fff2;
+  z-index:4;
+}
+.opened .flap{transform:rotateX(180deg);} 
+#money{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%) scale(.5);font-size:clamp(26px,6vw,46px);font-weight:bold;opacity:0;transition:all .9s cubic-bezier(.2,1.2,.3,1);text-shadow:0 0 20px #fff,0 0 30px gold;pointer-events:none;z-index:6;white-space:nowrap;}
+.show{opacity:1;}
+.fly{top:-20%;transform:translate(-50%,0) scale(1.3);} 
+.bounce{animation:bounce .6s ease;}
+@keyframes bounce{0%{transform:translate(-50%,0) scale(1.3)}50%{transform:translate(-50%,-10px) scale(1.4)}100%{transform:translate(-50%,0) scale(1.3)}}
+.note{margin-top:clamp(18px,4vw,28px);font-size:clamp(14px,3.5vw,18px);} 
+
+/* Golden light burst */
+#goldBurst{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  opacity:0;
+  background: radial-gradient(circle at center, rgba(255,215,0,0.95) 0%, rgba(255,200,0,0.6) 20%, rgba(255,180,0,0.25) 40%, transparent 65%);
+  transform: scale(0.2);
+  z-index:5;
+}
+
+#goldBurst.active{
+  animation: goldFlash 1.2s ease-out forwards;
+}
+
+@keyframes goldFlash{
+  0%{ opacity:0.9; transform:scale(0.2); }
+  60%{ opacity:0.8; }
+  100%{ opacity:0; transform:scale(2.5); }
+}
+</style>
+</head>
+<body>
+<div class="bg-layer" id="bg"></div>
+<canvas id="fireworks"></canvas>
+
+<div class="container">
+  <div class="envelope shake" id="envelope">
+    <div class="flap"></div>
+    <div class="seal">LÌ XÌ</div>
+    <div id="money"></div>
+  </div>
+  <div class="note" id="note">Nhấn vào phong bao để nhận lì xì</div>
+</div>
+
+<script>
+// ===== CREATE LANTERNS & PETALS =====
+const bg=document.getElementById('bg');
+for(let i=0;i<8;i++){
+ const l=document.createElement('div');
+ l.className='lantern';
+ l.style.left=Math.random()*100+'vw';
+ l.style.animationDuration=(14+Math.random()*10)+'s';
+ bg.appendChild(l);
+}
+for(let i=0;i<24;i++){
+ const p=document.createElement('div');
+ p.className='petal';
+ p.style.left=Math.random()*100+'vw';
+ p.style.animationDuration=(8+Math.random()*10)+'s';
+ p.style.animationDelay=Math.random()*5+'s';
+ bg.appendChild(p);
+}
+
+// ===== LIXI LOGIC =====
+const envelope=document.getElementById('envelope');
+const moneyEl=document.getElementById('money');
+const note=document.getElementById('note');
+const rewards=[{value:2000,weight:5},{value:5000,weight:5},{value:10000,weight:30},{value:20000,weight:30},{value:50000,weight:20},{value:100000,weight:10}];
+function weightedRandom(){const total=rewards.reduce((a,b)=>a+b.weight,0);let r=Math.random()*total;for(const item of rewards){if(r<item.weight)return item.value;r-=item.weight;}}
+let opened=localStorage.getItem('lixi_opened');
+if(opened){envelope.classList.remove('shake');envelope.classList.add('opened');moneyEl.textContent=opened+' đ';moneyEl.classList.add('show','fly');note.textContent='Bạn đã nhận lì xì rồi!';}
+
+envelope.addEventListener('click',()=>{
+ if(localStorage.getItem('lixi_opened'))return;
+ envelope.classList.remove('shake');
+ envelope.classList.add('glow');
+ const amount=weightedRandom();
+ const text=amount.toLocaleString('vi-VN');
+ localStorage.setItem('lixi_opened',text);
+ envelope.classList.add('opened');
+ moneyEl.textContent=text+' đ';
+ moneyEl.classList.add('show');
+ setTimeout(()=>{moneyEl.classList.add('fly');setTimeout(()=>moneyEl.classList.add('bounce'),300);},600);
+ note.textContent='Chúc mừng năm mới!';
+ if(amount>=50000)launchFireworks();
+});
+
+// ===== CONTINUOUS FIREWORKS =====
+const canvas=document.getElementById('fireworks');
+const ctx=canvas.getContext('2d');
+function resize(){canvas.width=innerWidth;canvas.height=innerHeight;}resize();addEventListener('resize',resize);
+let particles=[];
+function spawn(x,y){for(let i=0;i<40;i++){particles.push({x,y,angle:Math.random()*Math.PI*2,speed:Math.random()*5+1,life:60});}}
+setInterval(()=>spawn(Math.random()*canvas.width,Math.random()*canvas.height*0.5),1800);
+function launchFireworks(){spawn(canvas.width/2,canvas.height/2);} 
+function animate(){ctx.clearRect(0,0,canvas.width,canvas.height);particles.forEach(p=>{p.x+=Math.cos(p.angle)*p.speed;p.y+=Math.sin(p.angle)*p.speed;p.life--;ctx.beginPath();ctx.arc(p.x,p.y,2,0,Math.PI*2);ctx.fillStyle='white';ctx.fill();});particles=particles.filter(p=>p.life>0);requestAnimationFrame(animate);}animate();
+
+function triggerGoldenBurst(){
+  const burst = document.getElementById('goldBurst');
+  if(!burst) return;
+  burst.classList.remove('active');
+  void burst.offsetWidth; // restart animation
+  burst.classList.add('active');
+}
+
+// Hook into open envelope event
+if(typeof openEnvelope === 'function'){
+  const _open = openEnvelope;
+  openEnvelope = function(){
+    _open();
+    triggerGoldenBurst();
+  }
+}
+</script>
+  <div id="goldBurst"></div>
+</body>
+</html>
